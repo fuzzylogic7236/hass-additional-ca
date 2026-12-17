@@ -61,6 +61,15 @@ class Checks(unittest.TestCase):
     def test_pin_and_crlf(self):
         self.assertEqual(trust._verified_pem(self.pem.replace(b"\n", b"\r\n"), self.pin.upper()), self.pem.decode())
 
+    def test_windows_pem_wrapping(self):
+        lines = self.pem.splitlines()
+        encoded = b"".join(lines[1:-1])
+        wrapped = [encoded[n:n + 76] for n in range(0, len(encoded), 76)]
+        data = b"\r\n".join([lines[0], *wrapped, lines[-1]])
+        self.assertEqual(trust._verified_pem(data, self.pin), self.pem.decode())
+        with self.assertRaises(ValueError):
+            trust._verified_pem(data + b"\n" + self.pem, self.pin)
+
     def test_reject_substitution_and_extra_material(self):
         for data in (b"", b"bad", self.pem * 2, self.pem + b"extra", issue()[1].public_bytes(PEM)):
             with self.subTest(size=len(data)), self.assertRaises(ValueError):

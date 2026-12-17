@@ -61,8 +61,10 @@ def _verified_pem(data: bytes, pin: str) -> str:
     try:
         cert = x509.load_pem_x509_certificate(data)
         pem = cert.public_bytes(Encoding.PEM)
-        if data.replace(b"\r\n", b"\n").strip() != pem.strip():
-            raise ValueError("Expected exactly one canonical PEM certificate")
+        # PEM wrapping varies across platforms. Compare all non-whitespace
+        # bytes to one re-encoded certificate, then load only that encoding.
+        if b"".join(data.split()) != b"".join(pem.split()):
+            raise ValueError("Expected exactly one PEM certificate")
         digest = hashlib.sha256(cert.public_bytes(Encoding.DER)).hexdigest()
         if not hmac.compare_digest(digest, pin.lower()):
             raise ValueError("Root fingerprint mismatch")

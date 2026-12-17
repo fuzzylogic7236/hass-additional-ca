@@ -26,7 +26,7 @@ additional_ca:
 
 ### Requirements
 
-Use one to sixteen named entries. Use lowercase letters, numbers, underscores or hyphens in aliases, starting with a letter or number. Files must be ordinary, single-link files in the specified directory. Use a simple filename ending in `.crt` or `.pem` with no subdirectories. Each file must contain exactly one canonical PEM certificate up to 32 KiB. The pin is the SHA-256 digest of the DER certificate. The root must be within its validity period, self-signed, have critical CA basic constraints and allow certificate signing in key usage. The component rejects an invalid batch before loading roots.
+Use one to sixteen named entries. Use lowercase letters, numbers, underscores or hyphens in aliases, starting with a letter or number. Files must be ordinary, single-link files in the specified directory. Use a simple filename ending in `.crt` or `.pem` with no subdirectories. Each file must contain exactly one PEM certificate up to 32 KiB. The pin is the SHA-256 digest of the DER certificate. The root must be within its validity period, self-signed, have critical CA basic constraints and allow certificate signing in key usage. The component rejects an invalid batch before loading roots.
 
 ### Upgrade and rollback
 
