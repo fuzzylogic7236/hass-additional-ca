@@ -1,7 +1,0 @@
-homeassistant
-colorlog
-isort[colors]
-black
-pylint
-
-aiofiles>=25.1.0

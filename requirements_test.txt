@@ -1,8 +1,0 @@
-pytest
-pytest-asyncio
-pytest-cov
-robotframework
-robotframework-requests
-
-homeassistant
-aiofiles>=25.1.0

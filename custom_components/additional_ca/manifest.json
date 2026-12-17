@@ -1,17 +1,11 @@
 {
   "domain": "additional_ca",
-  "name": "Additional CA",
-  "codeowners": [
-    "@Athozs"
-  ],
+  "name": "Additional CA (Pinned)",
+  "codeowners": ["@fuzzylogic7236"],
   "config_flow": false,
   "dependencies": [],
-  "documentation": "https://www.github.com/Athozs/hass-additional-ca",
+  "documentation": "https://github.com/fuzzylogic7236/hass-additional-ca",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/Athozs/hass-additional-ca/issues",
-  "requirements": [
-    "aiofiles>=25.1.0",
-    "certifi-linux==1.1.0"
-  ],
-  "version": "0.6.5"
+  "requirements": [],
+  "version": "1.0.0"
 }
