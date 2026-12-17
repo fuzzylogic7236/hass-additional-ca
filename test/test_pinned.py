@@ -141,6 +141,8 @@ class FileChecks(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("TEST_HOMEASSISTANT") == "1", "Run in HA image")
 class CoreTest(unittest.IsolatedAsyncioTestCase):
     async def test_real_ha_connector(self):
+        from unittest.mock import patch
+
         import aiohttp
         from homeassistant import loader
         from homeassistant.config_entries import ConfigEntries
@@ -153,6 +155,8 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = Path(tmp)
             shutil.copytree(COMPONENT, cfg / "custom_components/additional_ca")
+            sys.path.insert(0, tmp)
+            self.addCleanup(sys.path.remove, tmp)
             ca = issue()
             key, cert = issue(ca=False, issuer=ca)
             (cfg / "additional_ca").mkdir()
@@ -179,7 +183,11 @@ class CoreTest(unittest.IsolatedAsyncioTestCase):
             hass.config_entries = ConfigEntries(hass, config)
             try:
                 before = set(get_default_context().get_ca_certs(binary_form=True))
-                session = async_create_clientsession(hass)
+                # Only loopback is available. Skip multicast discovery while
+                # retaining the actual HA connector, SSL context and handshake.
+                with patch("homeassistant.helpers.aiohttp_client._async_get_or_create_resolver",
+                           return_value=aiohttp.ThreadedResolver()):
+                    session = async_create_clientsession(hass)
                 with self.assertRaises(aiohttp.ClientConnectorCertificateError):
                     await session.get(url, ssl=True)
                 self.assertTrue(await async_setup_component(hass, "additional_ca", config))
